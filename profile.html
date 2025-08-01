@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกความทรงจำของเรา</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/SimpleLightbox/2.14.2/simple-lightbox.min.css" rel="stylesheet">
+    <style>
+        /* --- Loading Screen Styles --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFC0CB, #E0F7FA);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+            opacity: 1;
+            visibility: visible;
+        }
+        #loading-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #FF69B4;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            margin-top: 20px;
+            color: #880E4F;
+            font-size: 1.5em;
+            font-weight: bold;
+            font-family: 'Kanit', sans-serif;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- General Body & Container Styles --- */
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #FFC0CB, #FFECB3, #E0F7FA, #FFCCBC);
+            background-size: 300% 300%;
+            animation: gradientAnimation 15s ease infinite;
+            color: #880E4F;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+        @keyframes gradientAnimation {
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+        .page-section {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            padding: 40px;
+            box-sizing: border-box;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 25px rgba(255, 105, 180, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .page-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* --- Styles for the Index Page (Home Screen) --- */
+        #index-page { justify-content: center; padding-top: 10vh; padding-bottom: 10vh; }
+        #index-page .container { text-align: center; padding: 0; max-width: none; width: auto; box-shadow: none; background-color: transparent; }
+        #index-page h1 { color: #FF69B4; font-size: 3.5em; margin-bottom: 15px; letter-spacing: 1.5px; text-shadow: 3px 3px 6px rgba(255, 105, 180, 0.1); animation: bounceIn 0.8s ease-out; }
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        #index-page p { font-size: 1.4em; line-height: 1.8; margin-bottom: 40px; color: #AD1457; }
+        #index-page .enter-button {
+            display: inline-block; background-color: #F06292; color: white; padding: 18px 45px; text-decoration: none; border-radius: 35px; font-size: 1.6em; font-weight: bold; transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 6px 12px rgba(255, 105, 180, 0.25);
+        }
+        #index-page .enter-button:hover {
+            background-color: #E91E63; transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 20px rgba(255, 105, 180, 0.35);
+        }
+        #index-page .enter-button:active { transform: translateY(0); box-shadow: 0 4px 8px rgba(255, 105, 180, 0.2); }
+        /* --- Styles for the Main Content Page --- */
+        #main-content-page .header { background-color: #C2185B; color: white; padding: 30px 20px; text-align: center; border-radius: 15px 15px 0 0; box-shadow: 0 3px 8px rgba(173, 20, 87, 0.2); width: 100%; margin-bottom: 25px; }
+        #main-content-page .header h1 { font-size: 3em; letter-spacing: 1.2px; margin-bottom: 8px; }
+        #main-content-page .header p { font-size: 1.3em; opacity: 0.9; }
+        #main-content-page .gallery-container {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; padding: 35px; background-color: white; border-radius: 15px; box-shadow: 0 8px 18px rgba(255, 105, 180, 0.15); width: 100%; max-width: 1100px;
+        }
+        #main-content-page .center-group-photo {
+            flex: 2; min-width: 300px; background-color: #FFF8E1; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.2); text-align: center; padding-bottom: 20px;
+        }
+        .slideshow-container {
+            width: 100%; overflow: hidden; position: relative; border-radius: 12px; margin-bottom: 15px;
+        }
+        .slideshow-container .slide-image {
+            width: 100%; height: auto; display: none; object-fit: cover; animation: fadeEffect 1.5s ease-in-out;
+        }
+        .slideshow-container .slide-image.active { display: block; }
+        @keyframes fadeEffect { from {opacity: 0.4} to {opacity: 1} }
+        #main-content-page .center-group-photo h2 { color: #FFC107; font-size: 1.8em; margin-bottom: 10px; }
+        #main-content-page .center-group-photo p { color: #795548; font-size: 1em; }
+        #main-content-page .individual-profiles {
+            flex: 1; min-width: 250px; background-color: #E1F5FE; border-radius: 12px; box-shadow: 0 4px 10px rgba(33, 150, 243, 0.2); padding: 25px;
+        }
+        #main-content-page .individual-profiles h3 { color: #2196F3; font-size: 1.6em; margin-top: 0; margin-bottom: 25px; text-align: center; }
+        #main-content-page .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            justify-content: center;
+            text-align: center;
+        }
+        #main-content-page .profile-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #880E4F;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            padding: 10px;
+            background-color: #FFFDE7;
+            box-shadow: 0 3px 8px rgba(255, 105, 180, 0.1);
+            border-radius: 15px;
+            height: 100%;
+            box-sizing: border-box;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        #main-content-page .profile-card:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 12px rgba(255, 105, 180, 0.25);
+            background-color: #FFEBEE;
+        }
+        #main-content-page .profile-card img {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #F48FB1;
+            margin-bottom: 8px;
+        }
+        #main-content-page .profile-card p {
+            margin: 0;
+            font-size: 0.9em;
+            font-weight: bold;
+            text-align: center;
+            color: #AD1457;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            padding: 0 5px;
+            box-sizing: border-box;
+        }
+        #main-content-page .footer { background-color: #AD1457; color: white; text-align: center; padding: 20px; margin-top: 35px; border-radius: 0 0 20px 20px; font-size: 1em; width: 100%; }
+        /* --- Styles for Individual Profile Pages --- */
+        .profile-detail-container {
+            max-width: 800px; margin: 30px auto; background-color: white; border-radius: 15px; box-shadow: 0 6px 15px rgba(255, 105, 180, 0.15); padding: 35px; display: flex; flex-wrap: wrap; gap: 25px; justify-content: center;
+        }
+        .profile-picture { flex: 1 1 200px; text-align: center; }
+        .profile-picture img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 5px solid #FF80AB; box-shadow: 0 4px 10px rgba(255, 105, 180, 0.2); }
+        .profile-info { flex: 2 1 300px; text-align: left; }
+        .profile-info h2 { color: #FF4081; font-size: 2.5em; margin-top: 0; margin-bottom: 12px; text-shadow: 1px 1px 3px rgba(255, 64, 129, 0.1); }
+        .profile-info p { font-size: 1.15em; color: #5D4037; margin-bottom: 10px; }
+        .photo-album { width: 100%; margin-top: 25px; }
+        .photo-album h3 { color: #880E4F; font-size: 1.8em; margin-bottom: 20px; text-align: center; }
+        .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; justify-content: center; }
+        .album-grid a.album-item { display: block; text-decoration: none; color: inherit; transition: transform 0.2s ease, box-shadow 0.2s ease; border-radius: 10px; overflow: hidden; }
+        .album-grid a.album-item:hover { transform: scale(1.08) rotate(2deg); box-shadow: 0 5px 12px rgba(0,0,0,0.2); }
+        .album-grid img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
+        .back-button {
+            display: inline-block; background-color: #F48FB1; color: white; padding: 12px 25px; text-decoration: none; border-radius: 30px; font-size: 1.1em; margin-top: 25px; transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 8px rgba(255, 105, 180, 0.2); cursor: pointer;
+        }
+        .back-button:hover { background-color: #E91E63; transform: translateY(-3px) scale(1.02); box-shadow: 0 6px 12px rgba(255, 105, 180, 0.3); }
+        .back-button:active { transform: translateY(0); box-shadow: 0 3px 6px rgba(255, 105, 180, 0.25); }
+        /* --- Cartoon Character & Snowfall --- */
+        .cartoon-character {
+            position: fixed; bottom: 20px; right: 20px; width: 150px; height: auto; z-index: 1000; animation: floatUpDown 3s ease-in-out infinite alternate;
+        }
+        .cartoon-character img { width: 100%; height: auto; filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.2)); }
+        @keyframes floatUpDown { 0% { transform: translateY(0); } 100% { transform: translateY(-15px); } }
+        .snowflake {
+            position: absolute; background-color: rgba(255, 255, 255, 0.8); border-radius: 50%; pointer-events: none; animation: fall linear infinite; opacity: 0; z-index: 999;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10px); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        /* --- Responsive Adjustments (for mobile and smaller screens) --- */
+        @media (max-width: 992px) {
+            .page-section { padding: 30px 15px; margin-bottom: 20px; }
+            #main-content-page .gallery-container { flex-direction: column; align-items: center; padding: 25px 15px; gap: 20px; }
+            #main-content-page .center-group-photo, #main-content-page .individual-profiles { width: 100%; max-width: 450px; margin-bottom: 15px; }
+            #main-content-page .header h1 { font-size: 2.2em; }
+            #main-content-page .header p { font-size: 1.1em; }
+            #main-content-page .individual-profiles h3 { font-size: 1.5em; }
+            .profile-detail-container { flex-direction: column; align-items: center; text-align: center; padding: 25px 15px; gap: 15px; }
+            .profile-info { text-align: center; }
+            .profile-info h2 { font-size: 2em; }
+            .profile-info p { font-size: 1em; }
+            .cartoon-character { width: 100px; bottom: 10px; right: 10px; }
+        }
+        @media (max-width: 576px) {
+            body { padding: 10px; }
+            .page-section { padding: 20px 10px; border-radius: 15px; }
+            #index-page h1 { font-size: 2.2em; }
+            #index-page p { font-size: 1em; margin-bottom: 25px; }
+            #index-page .enter-button { font-size: 1.1em; padding: 10px 25px; }
+            #main-content-page .header h1 { font-size: 1.8em; padding: 20px 10px; }
+            #main-content-page .header p { font-size: 0.9em; }
+            #main-content-page .gallery-container { padding: 15px 10px; gap: 15px; }
+            #main-content-page .profile-grid {
+                grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+                gap: 8px;
+            }
+            #main-content-page .profile-card img {
+                width: 60px;
+                height: 60px;
+            }
+            #main-content-page .profile-card p {
+                font-size: 0.8em;
+            }
+            .profile-detail-container {
+                padding: 20px 10px;
+                gap: 10px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .profile-picture img { width: 100px; height: 100px; border: 4px solid #FF80AB; }
+            .profile-info h2 { font-size: 2em; }
+            .profile-info p { font-size: 1em; }
+            .photo-album h3 { font-size: 1.5em; margin-bottom: 15px;}
+            .album-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px;}
+            .album-grid img { height: 90px; }
+            .back-button { font-size: 0.9em; padding: 8px 18px; margin-top: 15px; }
+            .cartoon-character { width: 80px; bottom: 5px; right: 5px; }
+        }
+        /* New YouTube Video Section Styles */
+        .video-container {
+            width: 100%;
+            max-width: 640px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            background-color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        .video-container h3 {
+            color: #C2185B;
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .youtube-thumbnail {
+            position: relative;
+            cursor: pointer;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            border-radius: 15px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+        .youtube-thumbnail img {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+        .youtube-thumbnail:hover img {
+            transform: scale(1.05);
+        }
+        .youtube-play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            transition: transform 0.2s ease;
+        }
+        .youtube-thumbnail:hover .youtube-play-button {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .youtube-player {
+            display: none; /* Hidden by default */
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+        }
+        .youtube-player iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">กำลังเตรียมความทรงจำ...</div>
+    </div>
+
+    <div id="index-page" class="page-section">
+        <div class="container">
+            <h1>บันทึกความทรงจำของเรา</h1>
+            <p>กดปุ่มด้านล่างเพื่อเข้าสู่โลกแห่งความทรงจำกับเพื่อนๆ</p>
+            <a href="#" class="enter-button" onclick="showPage('main-content-page'); return false;">เข้าสู่ความทรงจำ</a>
+        </div>
+    </div>
+
+    <div id="main-content-page" class="page-section">
+        <div class="header">
+            <h1>แกลเลอรีความทรงจำของพวกเรา</h1>
+            <p>ย้อนวันวานกับภาพแห่งมิตรภาพที่ไม่เคยลืม</p>
+        </div>
+        <div class="gallery-container">
+            <div class="center-group-photo">
+                <div class="slideshow-container">
+                    <img class="slide-image active" src="https://img5.pic.in.th/file/secure-sv1/1754078507384.jpg" alt="รูปภาพรวมกลุ่มเพื่อน 1">
+                    <img class="slide-image" src="https://img2.pic.in.th/pic/1754078528230.jpg" alt="รูปภาพรวมกลุ่มเพื่อน 2">
+                    <img class="slide-image" src="https://img5.pic.in.th/file/secure-sv1/1754078550030.jpg" alt="รูปภาพรวมกลุ่มเพื่อน 3">
+                    <img class="slide-image" src="https://img2.pic.in.th/pic/1754078555006.jpg" alt="รูปภาพรวมกลุ่มเพื่อน 4">
+                    <img class="slide-image" src="https://img5.pic.in.th/file/secure-sv1/1754078574152.jpg" alt="รูปภาพรวมกลุ่มเพื่อน 5">
+                </div>
+                <h2>ช่วงเวลาดีๆ ของพวกเรา</h2>
+                <p>รวมภาพประทับใจที่เราได้ใช้เวลาร่วมกัน</p>
+            </div>
+            <div class="individual-profiles">
+                <h3>เพื่อนๆ ของเรากดได้~~</h3>
+                <div class="profile-grid">
+                    <a class="profile-card" onclick="showPage('profile-friend1-page'); return false;">
+                        <img src="https://img2.pic.in.th/pic/1753920011968876929a502d2c134.jpg" alt="รูปโปรไฟล์ของชินจัง">
+                        <p>ชินจังเพื่อนเลิฟ</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend2-page'); return false;">
+                        <img src="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" alt="รูปโปรไฟล์ของโอ๋">
+                        <p>โอ๋</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend3-page'); return false;">
+                        <img src="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" alt="รูปโปรไฟล์ของภู">
+                        <p>ภู</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend4-page'); return false;">
+                        <img src="https://img2.pic.in.th/pic/1754075015605.jpg" alt="รูปโปรไฟล์ของมิ้ง">
+                        <p>มิ้ง</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend5-page'); return false;">
+                        <img src="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" alt="รูปโปรไฟล์ของฟ้า">
+                        <p>ฟ้า</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend6-page'); return false;">
+                        <img src="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" alt="รูปโปรไฟล์ของแบม">
+                        <p>แบม</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend7-page'); return false;">
+                        <img src="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" alt="รูปโปรไฟล์ของออมสิน">
+                        <p>ออมสิน</p>
+                    </a>
+                    <a class="profile-card" onclick="showPage('profile-friend8-page'); return false;">
+                        <img src="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" alt="รูปโปรไฟล์ของน้ำแข็ง">
+                        <p>น้ำแข็ง</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="video-container">
+            <h3>เพลงประจำกลุ่ม กดเปิดด้วยย😁😎</h3>
+            <div id="youtube-embed-container">
+                <div id="youtube-thumbnail" class="youtube-thumbnail" onclick="playYouTubeVideo('YtI-S1D5PqA')">
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/OYPiXBIgvJ8?si=wIs85Ezn3vgyuVKK" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+                <div id="youtube-player" class="youtube-player">
+                </div>
+            </div>
+        </div>
+
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+
+    <div id="profile-friend1-page" class="page-section">
+        <div class="header"><h1>ชินจังเพื่อนเลิฟ</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img2.pic.in.th/pic/1753920011968876929a502d2c134.jpg" alt="รูปเดี่ยวของชินจัง"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **ชินจัง**</p>
+                <p>กิจกรรมที่ชอบ: [เล่นบอล]</p>
+                <p>เรื่องราวโปรด: [เล่นเกมด้วยกัน]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img2.pic.in.th/pic/1753920011968876929a502d2c134.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/1753920011968876929a502d2c134.jpg" alt="รูป 1 ของชินจัง"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1753920011968876929a502d2c134.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1753920011968876929a502d2c134.jpg" alt="รูป 2 ของชินจัง"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1753920011968876929a502d2c134.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1753920011968876929a502d2c134.jpg" alt="รูป 3 ของชินจัง"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+    
+    <div id="profile-friend2-page" class="page-section">
+        <div class="header"><h1>โอ๋</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" alt="รูปเดี่ยวของโอ๋"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **โอ๋**</p>
+                <p>กิจกรรมที่ชอบ: [อ่านนิยาย]</p>
+                <p>เรื่องราวโปรด: [ช่วยเหลือเราตลอด]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" alt="รูป 1 ของโอ๋"></a>
+                    <a href="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/1754075046351c46d4b3d07e76fab.jpg" alt="รูป 2 ของโอ๋"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+    
+    <div id="profile-friend3-page" class="page-section">
+        <div class="header"><h1>ภู</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" alt="รูปเดี่ยวของภู"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **ภู**</p>
+                <p>กิจกรรมที่ชอบ: [เล่นเกม]</p>
+                <p>เรื่องราวโปรด: [เล่นเกมด้วยกัน]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" alt="รูป 1 ของภู"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/17540750428701e046cdc91fced67.jpg" alt="รูป 2 ของภู"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+
+    <div id="profile-friend4-page" class="page-section">
+        <div class="header"><h1>มิ้ง</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img2.pic.in.th/pic/1754075015605.jpg" alt="รูปเดี่ยวของมิ้ง"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **มิ้ง**</p>
+                <p>กิจกรรมที่ชอบ: [ร้องเพลงเต้น]</p>
+                <p>เรื่องราวโปรด: [ช่วยเหลือเราสอนเราคุยกับเราตอนเหงา]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img2.pic.in.th/pic/1754075015605.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/1754075015605.jpg" alt="รูป 1 ของมิ้ง"></a>
+                    <a href="https://img2.pic.in.th/pic/1754075015605.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/1754075015605.jpg" alt="รูป 2 ของมิ้ง"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+
+    <div id="profile-friend5-page" class="page-section">
+        <div class="header"><h1>ฟ้า</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" alt="รูปเดี่ยวของฟ้า"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **ฟ้า**</p>
+                <p>กิจกรรมที่ชอบ: [อ่านนิยาย]</p>
+                <p>เรื่องราวโปรด: [ค่อยเล่นกับเราเวลาเหงาสอนเรา]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" alt="รูป 1 ของฟ้า"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075021182.jpg" alt="รูป 2 ของฟ้า"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+    
+    <div id="profile-friend6-page" class="page-section">
+        <div class="header"><h1>แบม</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" alt="รูปเดี่ยวของแบม"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **แบม**</p>
+                <p>กิจกรรมที่ชอบ: [อ่านนิยายเก]</p>
+                <p>เรื่องราวโปรด: [ตัวป่วนนน]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" alt="รูป 1 ของแบม"></a>
+                    <a href="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" class="album-item"><img src="https://img2.pic.in.th/pic/17540749756459cb63aa23ed86eee.jpg" alt="รูป 2 ของแบม"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+    
+    <div id="profile-friend7-page" class="page-section">
+        <div class="header"><h1>ออมสิน</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" alt="รูปเดี่ยวของออมสิน"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **ออมสิน**</p>
+                <p>กิจกรรมที่ชอบ: [ถ่ายรูปปั่นๆ]</p>
+                <p>เรื่องราวโปรด: [ชอบแกล้งเราา]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" alt="รูป 1 ของออมสิน"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075037430.jpg" alt="รูป 2 ของออมสิน"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+
+    <div id="profile-friend8-page" class="page-section">
+        <div class="header"><h1>น้ำแข็ง</h1><p>ความทรงจำของฉัน</p></div>
+        <div class="profile-detail-container">
+            <div class="profile-picture"><img src="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" alt="รูปเดี่ยวของน้ำแข็ง"></div>
+            <div class="profile-info">
+                <h2>เกี่ยวกับฉัน</h2>
+                <p>ฉันชื่อ **น้ำแข็ง**</p>
+                <p>กิจกรรมที่ชอบ: [ถ่ายรูปปั่นๆ]</p>
+                <p>เรื่องราวโปรด: [ช่วยเหลือเราตลอดด]</p>
+            </div>
+            <div class="photo-album">
+                <h3>อัลบั้มรูปของฉัน</h3>
+                <div class="album-grid">
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" alt="รูป 1 ของน้ำแข็ง"></a>
+                    <a href="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" class="album-item"><img src="https://img5.pic.in.th/file/secure-sv1/1754075029970f23f260bb0948998.jpg" alt="รูป 2 ของน้ำแข็ง"></a>
+                </div>
+            </div>
+            <a href="#" class="back-button" onclick="showPage('main-content-page'); return false;">กลับสู่แกลเลอรีหลัก</a>
+        </div>
+        <div class="footer"><p>© 2025 บันทึกความทรงจำของเรา</p></div>
+    </div>
+    
+    <div class="cartoon-character">
+        <img src="https://img2.pic.in.th/pic/LINE-Official-Stickers---Weewa_-Lovely-and-Teasy-Example-with-GIF-Animation.gif"  alt="ตัวการ์ตูนสุดน่ารัก">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/SimpleLightbox/2.14.2/simple-lightbox.min.js"></script>
+    <script>
+        const PAGE_SECTIONS = document.querySelectorAll('.page-section');
+        let slideshowTimer;
+        let slideIndex = 0;
+        let activeLightboxes = {};
+
+        function stopSlideshow() {
+            if (slideshowTimer) {
+                clearTimeout(slideshowTimer);
+                slideshowTimer = null;
+            }
+        }
+        
+        function resetYouTubeVideo() {
+            const thumbnail = document.getElementById('youtube-thumbnail');
+            const playerContainer = document.getElementById('youtube-player');
+            if (thumbnail && playerContainer) {
+                thumbnail.style.display = 'block';
+                playerContainer.style.display = 'none';
+                playerContainer.innerHTML = '';
+            }
+        }
+
+        function resetMainContent() {
+            stopSlideshow();
+            resetYouTubeVideo();
+        }
+
+        function showPage(pageId) {
+            const activePage = document.querySelector('.page-section.active');
+            
+            // ถ้าหน้าปัจจุบันคือหน้าที่ต้องการอยู่แล้ว ไม่ต้องทำอะไร
+            if (activePage && activePage.id === pageId) {
+                return;
+            }
+
+            const url = `#${pageId}`;
+            if (window.location.hash !== url) {
+                history.pushState({ pageId: pageId }, '', url);
+            }
+            
+            // เพิ่มการตรวจสอบและจัดการการเปลี่ยนหน้าอย่างแม่นยำ
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                if (activePage) {
+                    activePage.classList.remove('active');
+                }
+                targetPage.classList.add('active');
+                window.scrollTo(0, 0);
+
+                if (pageId === 'main-content-page') {
+                    resetMainContent();
+                    showSlides();
+                } else if (pageId.startsWith('profile-')) {
+                    stopSlideshow();
+                    initializeLightbox(pageId);
+                } else {
+                    stopSlideshow();
+                }
+            }
+        }
+
+        function initializeLightbox(pageId) {
+            if (!activeLightboxes[pageId]) {
+                const albumGrid = document.querySelector(`#${pageId} .album-grid`);
+                if (albumGrid) {
+                    activeLightboxes[pageId] = new SimpleLightbox({
+                        elements: albumGrid.querySelectorAll('a.album-item'),
+                        captionsData: 'alt',
+                        captionDelay: 0
+                    });
+                }
+            }
+        }
+
+        function showSlides() {
+            let slides = document.querySelectorAll("#main-content-page .slideshow-container .slide-image");
+            if (slides.length === 0) return;
+            
+            if (slideshowTimer) clearTimeout(slideshowTimer);
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            slideIndex++;
+            if (slideIndex > slides.length) { slideIndex = 1; }
+            slides[slideIndex - 1].classList.add('active');
+            slideshowTimer = setTimeout(showSlides, 3000);
+        }
+
+        function playYouTubeVideo(videoId) {
+            const thumbnail = document.getElementById('youtube-thumbnail');
+            const playerContainer = document.getElementById('youtube-player');
+            if (!thumbnail || !playerContainer) return;
+
+            thumbnail.style.display = 'none';
+
+            playerContainer.innerHTML = `
+                <iframe 
+                    src="https://www.youtube.com/embed/YtI-S1D5PqA{videoId}?autoplay=1&rel=0" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    referrerpolicy="strict-origin-when-cross-origin" 
+                    allowfullscreen>
+                </iframe>
+            `;
+            playerContainer.style.display = 'block';
+        }
+
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            document.body.appendChild(snowflake);
+            const size = Math.random() * 5 + 5;
+            snowflake.style.width = size + 'px';
+            snowflake.style.height = size + 'px';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 5 + 5 + 's';
+            snowflake.style.animationDelay = Math.random() * 5 + 's';
+            snowflake.style.opacity = Math.random() * 0.5 + 0.5;
+            snowflake.style.filter = `blur(${Math.random() * 1}px)`;
+            snowflake.addEventListener('animationend', () => { snowflake.remove(); });
+        }
+        
+        function createSnowfall() {
+            for (let i = 0; i < 50; i++) { createSnowflake(); }
+            setInterval(createSnowflake, 500);
+        }
+
+        window.addEventListener('popstate', (event) => {
+            const pageId = event.state && event.state.pageId ? event.state.pageId : 'index-page';
+            showPage(pageId);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen) {
+                setTimeout(() => {
+                    loadingScreen.classList.add('fade-out');
+                    loadingScreen.addEventListener('transitionend', () => {
+                        loadingScreen.remove();
+                        const initialPageId = window.location.hash.substring(1) || 'index-page';
+                        showPage(initialPageId);
+                        createSnowfall();
+                    }, { once: true });
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
